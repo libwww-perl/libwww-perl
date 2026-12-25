@@ -354,7 +354,15 @@ sub request {
             || $code == HTTP::Status::RC_FOUND)
         {
             my $method = uc($referral->method);
-            unless ($method eq "GET" || $method eq "HEAD") {
+
+            # RFC 10008 section 2.5: preserve QUERY and its content on 302.
+            unless (
+                   $method eq "GET"
+                || $method eq "HEAD"
+                || (   $referral->method eq "QUERY"
+                    && $code == HTTP::Status::RC_FOUND)
+                )
+            {
                 $referral->method("GET");
                 $referral->content("");
                 $referral->remove_content_headers;
